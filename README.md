@@ -22,7 +22,7 @@ It is designed for quick testing and DevOps learning workflows.
 
 project-folder/  
 │  
-├── index.html                # Your web app content  
+├── index.html                # Your web app content that you can update or test   
 ├── Dockerfile                # Auto-generated via script  
 ├── <deployment-name>-deployment.yaml  
 ├── <deployment-name>-service.yaml  
