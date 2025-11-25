@@ -7,12 +7,17 @@
 
 set -euo pipefail
 
-packages(){
+if [ ! -x "$(command -v chromium-browser)" ]; then
+  INSTALL_CHROMIUM=true
+else
+  INSTALL_CHROMIUM=false
+fi
+
+install_chromium(){
     sudo apt install chromium-browser -y 
 }
 
-packages
-
+install_chromium
 if [ ! -x "$(command -v docker)" ] || [ ! -x "$(command -v minikube)" ] || [ ! -x "$(command -v kubectl)" ]; then
   echo "One or more required commands (docker, minikube, kubectl) are not installed. Installing them now..."
   INSTALL_REQS=true
@@ -52,10 +57,29 @@ read -p "Any Commands? (seperated by a space) " COMMANDS
 read -p "What is the name of this custom image? " APP_NAME
 read -p "What tag will this custom image have? " IMAGE_VERSION
 
-# Step 1: Build the Docker image
+build_html() {
+  echo "Creating default index.html..."
+  echo "<h1>Hello from ${FROM_IMAGE} on Docker - Version: ${VERSION_IMAGE}</h1>" > index.html
+}
 
-touch index.html
-echo "<h1>Hello from ${FROM_IMAGE} on Docker - Version: ${VERSION_IMAGE}</h1>" > index.html
+read -p "Do you have a premade index.html file to use? (y/n) " INDEX_HTML_ANSWER
+
+if [[ "$INDEX_HTML_ANSWER" == "y" || "$INDEX_HTML_ANSWER" == "Y" ]]; then
+    read -p "Please provide the full path to your index.html file: " INDEX_HTML_PATH
+
+    if [ -f "$INDEX_HTML_PATH" ]; then
+        echo "Copying your index.html into project folder..."
+        cp "$INDEX_HTML_PATH" "./index.html"
+    else
+        echo "File not found! Using default index.html instead."
+        build_html
+    fi
+else
+    echo "No premade index.html provided. Creating default one."
+    build_html
+fi
+
+# Step 1: Build the Docker image
 
 if docker image inspect "${APP_NAME}:${IMAGE_VERSION}" > /dev/null 2>&1; then
   echo "Docker image ${APP_NAME}:${IMAGE_VERSION} already exists. Overwriting..."
